@@ -12,6 +12,8 @@ export function describeTiming(profile) {
     ["每格停留", profile.dwell + " ms"],
     ["短按持续", profile.minHold + " 至小于 " + profile.longHold + " ms"],
     ["长按持续", "从 " + profile.longHold + " ms 起"],
+    ["根层轮转上限", profile.rootRounds ? profile.rootRounds + " 轮，到限暂停" : "不限"],
+    ["分支轮转上限", profile.branchRounds ? profile.branchRounds + " 轮，到限退回根层入口" : "不限"],
     ["路径", profile.mode === "rows" ? "按行进组" : "按名称分组"],
   ];
 }

@@ -7,13 +7,21 @@ export class Practice {
   constructor(profile, time) {
     this.profile = validateProfile(profile);
     this.plan = buildPlan(this.profile);
-    this.scan = new ScanClock(this.plan, this.profile.dwell, time);
+    this.scan = new ScanClock(this.plan, this.profile.dwell, time, {
+      rootRounds: this.profile.rootRounds,
+      branchRounds: this.profile.branchRounds,
+    });
     this.input = new SwitchInput(this.profile);
     this.journal = new Journal(time);
     this.phase = 'running';
     this.targetIndex = 0;
     this.chosen = [];
     this.now = time;
+    // 最近一次暂停原因与轮次到限明细，供界面说清原因。
+    this.pauseReason = null;
+    this.limitInfo = null;
+    // 分支轮次到限自动退回后的即时提示。
+    this.notice = '';
     this.note(time, 'start');
   }
 
@@ -35,13 +43,41 @@ export class Practice {
         ...step, first: step.first - this.journal.startTime,
       });
     }
+    const limit = this.scan.takeLimit();
+    if (limit) this.handleRoundLimit(time, limit);
+  }
+
+  handleRoundLimit(time, limit) {
+    if (limit.layer === 'branch') {
+      // 分支整轮用完：回到进入该分支时的根层位置，开启新的完整停留。
+      const back = this.scan.leave(time);
+      this.notice = '分支内已转满 ' + limit.cap + ' 轮（实际完成 ' + limit.used +
+        ' 轮），已退回进入时的根层位置；再次主动进入该分支会重新计数。';
+      this.note(time, 'round-limit', {
+        layer: 'branch', rounds: limit.used, limit: limit.cap,
+        branch: back?.id ?? null,
+      });
+      return;
+    }
+    // 根层整轮用完：没有更高层可退，暂停并记录明确原因。
+    this.notice = '';
+    const canceled = this.input.cancel(time);
+    if (canceled) this.note(time, 'cancel', {reason: 'root-round-limit', ...canceled});
+    this.scan.freeze(time);
+    this.phase = 'paused';
+    this.pauseReason = 'root-round-limit';
+    this.limitInfo = limit;
+    this.note(time, 'pause', {reason: 'root-round-limit', rounds: limit.used, limit: limit.cap});
   }
 
   keyDown(code, repeat, time) {
     if (this.phase !== 'running') return false;
     time = this.time(time);
     this.tick(time);
+    // tick 可能因根层轮次到限而暂停，此时本次按下不再生效。
+    if (this.phase !== 'running') return false;
     if (!this.input.press(code, repeat, time)) return false;
+    this.notice = '';
     this.scan.freeze(time);
     this.note(time, 'down', {code});
     return true;
@@ -81,10 +117,14 @@ export class Practice {
     if (this.phase !== 'running') return;
     time = this.time(time);
     this.tick(time);
+    // tick 内可能已按根层轮次上限完成暂停，避免重复记录原因。
+    if (this.phase !== 'running') return;
     const canceled = this.input.cancel(time);
     if (canceled) this.note(time, 'cancel', {reason, ...canceled});
     this.scan.freeze(time);
     this.phase = 'paused';
+    this.pauseReason = reason;
+    this.limitInfo = null;
     this.note(time, 'pause', {reason});
   }
 
@@ -111,6 +151,13 @@ export class Practice {
     return {
       phase: this.phase, targetIndex: this.targetIndex,
       targetCount: this.profile.targets.length, choices: [...this.chosen],
+      pauseReason: this.pauseReason,
+      rounds: {
+        root: this.scan.rootRounds,
+        branch: this.scan.branchRounds,
+        rootLimit: this.profile.rootRounds || null,
+        branchLimit: this.profile.branchRounds || null,
+      },
     };
   }
 

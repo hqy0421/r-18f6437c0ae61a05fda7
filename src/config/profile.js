@@ -1,6 +1,28 @@
 export const STORAGE_KEY = 'switchscan.profile.v1';
 export const KEY_CODES = ['Space', 'Enter', 'KeyJ', 'KeyK'];
 export const MAX_ITEMS = 24;
+export const MAX_ROUNDS = 99;
+
+// 轮次上限的规范字段名；其余别名仅为兼容旧草稿/外部方案包中的写法。
+const ROOT_ROUND_KEYS = ['rootRounds', 'rootRoundLimit', 'rootMaxRounds', 'maxRootRounds', 'rootRoundCap'];
+const BRANCH_ROUND_KEYS = ['branchRounds', 'branchRoundLimit', 'branchMaxRounds', 'maxBranchRounds', 'branchRoundCap'];
+
+function roundLimit(value, field) {
+  if (value === undefined || value === null || value === '') return 0;
+  if (!Number.isInteger(value) || value < 0 || value > MAX_ROUNDS) {
+    throw new Error(field + '须为 0–' + MAX_ROUNDS + ' 的整数（0 表示不限轮次）');
+  }
+  return value;
+}
+
+function pickRoundLimit(profile, keys, field) {
+  for (const key of keys) {
+    if (profile[key] !== undefined && profile[key] !== null && profile[key] !== '') {
+      return roundLimit(profile[key], field);
+    }
+  }
+  return 0;
+}
 
 function label(value, field, max) {
   if (typeof value !== 'string' || !value.trim() || value.trim().length > max) {
@@ -24,6 +46,8 @@ export function validateProfile(value) {
   const dwell = bounded(value.dwell, '停留时间', 200, 5000);
   const minHold = bounded(value.minHold, '最短按压', 0, 900);
   const longHold = bounded(value.longHold, '长按阈值', minHold + 1, 4000);
+  const rootRounds = pickRoundLimit(value, ROOT_ROUND_KEYS, '根层轮转上限');
+  const branchRounds = pickRoundLimit(value, BRANCH_ROUND_KEYS, '分支内轮转上限');
   if (!Array.isArray(value.items) || value.items.length < 1 || value.items.length > MAX_ITEMS) {
     throw new Error('板面须有 1–' + MAX_ITEMS + ' 个项目');
   }
@@ -47,7 +71,7 @@ export function validateProfile(value) {
     throw new Error('练习目标须指向板面中的项目');
   }
   return {version: 1, name, mode: value.mode, key: value.key, dwell, minHold, longHold,
-    items, targets: [...value.targets]};
+    rootRounds, branchRounds, items, targets: [...value.targets]};
 }
 
 export function loadProfile(storage, fallback) {

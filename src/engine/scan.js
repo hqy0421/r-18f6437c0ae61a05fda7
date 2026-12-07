@@ -13,14 +13,33 @@ export function buildPlan(profile) {
   }));
 }
 
+const ROOT_ROUND_KEYS = ['rootRounds', 'rootRoundLimit', 'rootMaxRounds', 'maxRootRounds', 'rootRoundCap'];
+const BRANCH_ROUND_KEYS = ['branchRounds', 'branchRoundLimit', 'branchMaxRounds', 'maxBranchRounds', 'branchRoundCap'];
+
+function roundCap(limits, keys) {
+  for (const key of keys) {
+    const value = limits?.[key];
+    if (Number.isInteger(value) && value > 0) return value;
+  }
+  return Infinity;
+}
+
 export class ScanClock {
-  constructor(plan, dwell, time) {
+  constructor(plan, dwell, time, limits = {}) {
     this.plan = plan;
     this.dwell = dwell;
     this.branch = null;
     this.index = 0;
     this.deadline = time + dwell;
     this.remaining = null;
+    // 0 / 缺省表示不限轮次。
+    this.rootLimit = roundCap(limits, ROOT_ROUND_KEYS);
+    this.branchLimit = roundCap(limits, BRANCH_ROUND_KEYS);
+    // 各层已完成的整轮数；分支计数在每次主动进入时清零。
+    this.rootRounds = 0;
+    this.branchRounds = 0;
+    // 待 Practice 取走的到限信号：{layer, used, cap}。
+    this.limit = null;
   }
 
   current() {
@@ -38,15 +57,47 @@ export class ScanClock {
     };
   }
 
+  get roundsUsed() {
+    return this.branch === null ? this.rootRounds : this.branchRounds;
+  }
+
+  get roundLimit() {
+    return this.branch === null ? this.rootLimit : this.branchLimit;
+  }
+
   advance(time) {
     if (this.remaining !== null || time < this.deadline) return null;
     const from = this.current().id;
     const first = this.deadline;
     const steps = Math.floor((time - first) / this.dwell) + 1;
     const size = this.branch === null ? this.plan.length : this.plan[this.branch].items.length;
-    this.index = (this.index + steps) % size;
+    const total = this.index + steps;
+    // 每跨过一次末位回到首位，即完成一整轮；后台迟到可一次跨过数轮。
+    const completedRounds = Math.floor(total / size);
+    this.index = total % size;
     this.deadline += steps * this.dwell;
+    if (completedRounds > 0) this.recordRounds(completedRounds);
     return {from, to: this.current().id, first, steps};
+  }
+
+  recordRounds(rounds) {
+    if (this.branch === null) {
+      this.rootRounds += rounds;
+      if (Number.isFinite(this.rootLimit) && this.rootRounds >= this.rootLimit) {
+        this.limit = {layer: 'root', used: this.rootRounds, cap: this.rootLimit};
+      }
+    } else {
+      this.branchRounds += rounds;
+      if (Number.isFinite(this.branchLimit) && this.branchRounds >= this.branchLimit) {
+        this.limit = {layer: 'branch', used: this.branchRounds, cap: this.branchLimit};
+      }
+    }
+  }
+
+  takeLimit() {
+    const limit = this.limit;
+    this.limit = null;
+    return limit;
   }
 
   freeze(time) {
@@ -64,11 +115,16 @@ export class ScanClock {
     if (this.branch === null) {
       this.branch = this.index;
       this.index = 0;
+      // 重新主动进入分支：本轮计数按这次进入重新开始。
+      this.branchRounds = 0;
+      this.limit = null;
       this.rearm(time);
       return {kind: 'enter', id: previous.id};
     }
     this.index = this.branch;
     this.branch = null;
+    this.branchRounds = 0;
+    this.limit = null;
     this.rearm(time);
     return {kind: 'select', id: previous.id};
   }
@@ -78,6 +134,8 @@ export class ScanClock {
     const id = this.plan[this.branch].id;
     this.index = this.branch;
     this.branch = null;
+    this.branchRounds = 0;
+    this.limit = null;
     this.rearm(time);
     return {kind: 'back', id};
   }

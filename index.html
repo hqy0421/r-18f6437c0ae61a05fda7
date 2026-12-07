@@ -33,7 +33,10 @@
         <div id="surface" tabindex="0" role="region" aria-label="开关输入区" aria-describedby="switch-guide">
           <div class="target-line">
             <div id="target">正在读取示例…</div>
-            <span id="remaining"></span>
+            <div class="target-meta">
+              <span id="round-count" class="round-count"></span>
+              <span id="remaining"></span>
+            </div>
           </div>
           <progress id="meter" value="0" max="1" aria-label="当前停留剩余"></progress>
           <div id="board"></div>
@@ -61,6 +64,18 @@
               <label>最短按压（ms） <input name="minHold" type="number" required min="0" max="900"></label>
               <label>长按阈值（ms） <input name="longHold" type="number" required min="1" max="4000"></label>
             </div>
+          </fieldset>
+          <fieldset>
+            <legend>轮转次数上限</legend>
+            <div class="fields">
+              <label>根层整轮上限（轮）
+                <input name="rootRounds" type="number" required min="0" max="99" step="1" value="0" inputmode="numeric">
+              </label>
+              <label>分支内整轮上限（轮）
+                <input name="branchRounds" type="number" required min="0" max="99" step="1" value="0" inputmode="numeric">
+              </label>
+            </div>
+            <p class="field-hint">当前层完整扫过一圈才算一轮。按住开关或暂停期间游标冻结，不消耗轮次。分支到限会自动退回进入它时的根层位置，再次主动进入时重新计数；根层到限会自动暂停并说明原因。填 0 表示不限。</p>
           </fieldset>
           <fieldset>
             <legend>板面项目</legend>

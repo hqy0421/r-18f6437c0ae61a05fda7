@@ -6,6 +6,8 @@
   "dwell": 900,
   "minHold": 75,
   "longHold": 650,
+  "rootRounds": 0,
+  "branchRounds": 0,
   "items": [
     {
       "id": "lamp",

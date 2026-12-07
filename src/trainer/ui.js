@@ -38,8 +38,9 @@ function nameOf(id) {
 
 function fillEditor(profile) {
   draftBase = profile;
-  for (const field of ['name', 'mode', 'key', 'dwell', 'minHold', 'longHold']) {
-    controls.namedItem(field).value = profile[field];
+  const defaults = {rootRounds: 0, branchRounds: 0};
+  for (const field of ['name', 'mode', 'key', 'dwell', 'minHold', 'longHold', 'rootRounds', 'branchRounds']) {
+    controls.namedItem(field).value = profile[field] ?? defaults[field] ?? '';
   }
   $('edit-items').replaceChildren(...profile.items.map(item => {
     const row = node('tr');
@@ -68,7 +69,7 @@ function fillEditor(profile) {
 function readEditor() {
   const draft = {...draftBase};
   for (const field of ['name', 'mode', 'key']) draft[field] = controls.namedItem(field).value;
-  for (const field of ['dwell', 'minHold', 'longHold']) {
+  for (const field of ['dwell', 'minHold', 'longHold', 'rootRounds', 'branchRounds']) {
     draft[field] = controls.namedItem(field).valueAsNumber;
   }
   draft.items = Array.from($('edit-items').rows, row => {
@@ -104,7 +105,13 @@ function drawLayout(profile, plan) {
     return row;
   }));
   $('plan-label').textContent = profile.name + ' · ' + (profile.mode === 'rows' ? '行 → 列' : '组 → 项');
-  $('switch-guide').textContent = keyLabels[profile.key] + '是本轮开关键。聚焦板面后，短按进入或选择，长按退层或暂停，Esc 暂停。';
+  const roundLimits = [];
+  if (profile.rootRounds) roundLimits.push('根层 ' + profile.rootRounds + ' 轮');
+  if (profile.branchRounds) roundLimits.push('分支内 ' + profile.branchRounds + ' 轮');
+  $('switch-guide').textContent = keyLabels[profile.key] + '是本轮开关键。聚焦板面后，短按进入或选择，长按退层或暂停，Esc 暂停。'
+    + (roundLimits.length
+      ? ' 轮转上限：' + roundLimits.join('、') + '（整轮才计数，按住或暂停不计数）；分支到限自动退回根层入口，根层到限自动暂停并说明原因。'
+      : ' 未设轮转上限，扫描会一直循环。');
 }
 
 function showCursor(cursor) {
@@ -121,17 +128,26 @@ function showCursor(cursor) {
 function eventDetail(event) {
   const {detail, cursor} = event;
   const target = nameOf(cursor.id);
+  const pauseReasons = {
+    blur: '窗口失焦', focus: '离开板面', hidden: '页面隐藏', stop: '结束',
+    'long-press': '长按', escape: 'Esc', button: '暂停按钮',
+    'root-round-limit': '根层轮转上限',
+  };
   switch (event.kind) {
     case 'advance': return nameOf(detail.from) + ' → ' + nameOf(detail.to) + ' · ' + detail.steps + ' 步';
     case 'up': return detail.duration.toFixed(0) + ' ms · ' + target;
     case 'select': return nameOf(detail.id) + (detail.goal ? (detail.match ? ' · 命中' : ' · 未命中') : '');
     case 'enter':
     case 'back': return nameOf(detail.id);
+    case 'round-limit':
+      return (detail.layer === 'root' ? '根层' : '分支内') + '满 ' + detail.limit + ' 轮（完成 ' + detail.rounds + ' 轮）'
+        + (detail.layer === 'branch' ? ' · 退回 ' + nameOf(detail.branch ?? cursor.id) : ' · 已暂停');
     case 'cancel':
-    case 'pause': return target + ' · ' + ({
-      blur: '窗口失焦', focus: '离开板面', hidden: '页面隐藏', stop: '结束',
-      'long-press': '长按', escape: 'Esc', button: '暂停按钮',
-    }[detail.reason] ?? detail.reason);
+    case 'pause': {
+      const reason = pauseReasons[detail.reason] ?? detail.reason;
+      const rounds = detail.limit ? ' · ' + detail.rounds + '/' + detail.limit + ' 轮' : '';
+      return target + ' · ' + reason + rounds;
+    }
     default: return target;
   }
 }
@@ -156,6 +172,21 @@ function setText(id, value) {
   if ($(id).textContent !== value) $(id).textContent = value;
 }
 
+function roundStatusText() {
+  if (!practice) return '';
+  if (practice.phase === 'stopped') return '';
+  const scan = practice.scan;
+  if (practice.phase === 'paused' && practice.pauseReason === 'root-round-limit' && practice.limitInfo) {
+    return '根层轮次 ' + practice.limitInfo.used + '/' + practice.limitInfo.cap + ' · 已到上限';
+  }
+  const atRoot = scan.branch === null;
+  const cap = atRoot ? displayProfile.rootRounds : displayProfile.branchRounds;
+  const used = scan.roundsUsed;
+  const layer = atRoot ? '根层' : '分支内';
+  if (!cap) return layer + '已转 ' + used + ' 轮（不限）';
+  return layer + '第 ' + Math.min(used + 1, cap) + '/' + cap + ' 轮';
+}
+
 function render() {
   const phase = practice?.phase;
   const active = phase === 'running';
@@ -170,11 +201,26 @@ function render() {
   $('meter').max = displayProfile.dwell;
   $('meter').value = remainder;
   setText('remaining', cursor && phase !== 'stopped' ? Math.ceil(remainder) + ' ms' : '');
+  setText('round-count', roundStatusText());
   const goal = displayProfile.targets[practice?.targetIndex ?? 0];
   setText('target', goal ? '下一目标 · ' + nameOf(goal)
     : displayProfile.targets.length ? '已命中全部目标，可继续自由练习' : '自由练习');
-  setText('cue', active ? (practice.input.downAt === null ? '' : '开关按住 · ' ) + nameOf(cursor.id)
-    : phase === 'paused' ? '暂停在 ' + nameOf(cursor.id) : '');
+  let cueText = '';
+  let cueAlert = false;
+  if (phase === 'paused' && practice.pauseReason === 'root-round-limit' && practice.limitInfo) {
+    const {cap, used} = practice.limitInfo;
+    cueText = '根层整轮等待已达上限：设定 ' + cap + ' 轮，本次已完成 ' + used +
+      ' 轮，扫描已自动暂停（当前停在 ' + nameOf(cursor.id) + '）。请查看事件轨迹确认；点“继续本轮”从保留位置继续，或点“结束”后开始新一轮重新计数。';
+    cueAlert = true;
+  } else if (phase === 'paused') {
+    cueText = '暂停在 ' + nameOf(cursor.id);
+  } else if (active) {
+    const location = nameOf(cursor.id);
+    if (practice.input.downAt !== null) cueText = '开关按住 · ' + location;
+    else cueText = practice.notice ? location + ' · ' + practice.notice : location;
+  }
+  setText('cue', cueText);
+  $('cue').classList.toggle('alert', cueAlert);
   const last = practice?.chosen.at(-1);
   setText('last-choice', last ? '最近选择 · ' + nameOf(last.id) +
     (last.goal ? (last.match ? '（命中）' : '（未命中）') : '') : '尚未选择项目');
@@ -212,6 +258,7 @@ surface.addEventListener('keydown', event => {
   } else if (event.code === practice.profile.key) {
     event.preventDefault();
     practice.keyDown(event.code, event.repeat, performance.now());
+    if (practice.phase !== 'running') cancelAnimationFrame(frameId);
     render();
   }
 });

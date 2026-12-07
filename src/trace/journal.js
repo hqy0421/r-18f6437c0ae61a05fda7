@@ -1,7 +1,7 @@
 export const EVENT_LABELS = {
   start: '开始', advance: '节拍推进', down: '按下', up: '释放', brief: '过短，忽略',
-  cancel: '取消按压', enter: '进入', select: '选择', back: '退层', pause: '暂停',
-  resume: '继续', stop: '结束',
+  cancel: '取消按压', enter: '进入', select: '选择', back: '退层', 'round-limit': '轮次上限',
+  pause: '暂停', resume: '继续', stop: '结束',
 };
 
 export class Journal {
