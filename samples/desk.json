@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "name": "桌面信号台",
+  "mode": "rows",
+  "key": "Space",
+  "dwell": 900,
+  "minHold": 75,
+  "longHold": 650,
+  "items": [
+    {
+      "id": "lamp",
+      "label": "台灯",
+      "row": 1,
+      "col": 1,
+      "group": "照明"
+    },
+    {
+      "id": "strip",
+      "label": "灯带",
+      "row": 1,
+      "col": 3,
+      "group": "照明"
+    },
+    {
+      "id": "bell",
+      "label": "提示铃",
+      "row": 2,
+      "col": 1,
+      "group": "提示"
+    },
+    {
+      "id": "flag",
+      "label": "标记旗",
+      "row": 2,
+      "col": 2,
+      "group": "提示"
+    },
+    {
+      "id": "fan",
+      "label": "风扇",
+      "row": 3,
+      "col": 1,
+      "group": "环境"
+    },
+    {
+      "id": "blind",
+      "label": "卷帘",
+      "row": 3,
+      "col": 3,
+      "group": "环境"
+    },
+    {
+      "id": "timer",
+      "label": "沙漏",
+      "row": 3,
+      "col": 4,
+      "group": "提示"
+    }
+  ],
+  "targets": [
+    "strip",
+    "flag",
+    "timer"
+  ]
+}

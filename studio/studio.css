@@ -1,0 +1,389 @@
+:root {
+  color: #242f3b;
+  background: #edefef;
+  font: 16px/1.55 system-ui, sans-serif;
+  --paper: #fff;
+  --accent: #2e5676;
+  --soft: #dfedfa;
+  --edge: #becad4;
+  --subtle: #516477;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+p {
+  margin-block: 0 .65rem;
+}
+h1 {
+  font-size: 1.5rem;
+}
+h2 {
+  font-size: 1.15rem;
+}
+h3 {
+  font-size: 1rem;
+}
+a {
+  color: var(--accent);
+}
+.shell {
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: clamp(.85rem, 4vw, 3rem);
+}
+.top {
+  background: #243c51;
+  color: white;
+}
+.top .shell {
+  min-height: 4rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.top a {
+  color: #e3f1ff;
+  text-underline-offset: .18rem;
+}
+.top .return {
+  margin-left: auto;
+}
+.status {
+  min-height: 1.5rem;
+  margin-block: .7rem;
+}
+.status.error {
+  color: #913522;
+}
+#navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+#navigation button {
+  border-radius: .4rem .4rem 0 0;
+  border-bottom: 0;
+}
+#navigation [aria-current="page"] {
+  background: var(--accent);
+  color: white;
+}
+[data-view] {
+  background: var(--paper);
+  border-radius: 0 .45rem .45rem .45rem;
+  border: 1px solid var(--edge);
+  padding: clamp(.85rem, 3vw, 1.6rem);
+  margin-bottom: 1.5rem;
+}
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .55rem;
+  margin-bottom: .8rem;
+}
+.buttons,
+.toolbar {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: .6rem;
+}
+.buttons {
+  margin-block: .65rem;
+}
+.toolbar {
+  margin-block: .85rem;
+}
+label {
+  display: block;
+  font-weight: 620;
+  color: var(--subtle);
+}
+label input,
+label select,
+label textarea {
+  display: block;
+  margin-top: .2rem;
+}
+label.check input {
+  display: inline-block;
+  margin: 0 .25rem;
+  min-height: auto;
+}
+button,
+input,
+textarea,
+select {
+  min-height: 2.35rem;
+  font: inherit;
+  color: #232f3d;
+  border: 1px solid #8d9fb0;
+  background: white;
+  border-radius: .35rem;
+  padding: .25rem .65rem;
+}
+button {
+  font-weight: 650;
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  background: var(--soft);
+}
+button:disabled {
+  color: #65717e;
+  cursor: default;
+}
+button.primary {
+  color: white;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+button.primary:hover:not(:disabled) {
+  background: #21435d;
+}
+:focus-visible {
+  outline: .16rem solid #99681a;
+  outline-offset: .12rem;
+}
+input[type="file"] {
+  max-width: min(100%, 23rem);
+}
+input[type="number"] {
+  width: 8rem;
+}
+textarea {
+  width: 100%;
+  resize: vertical;
+}
+form label {
+  margin-bottom: .4rem;
+}
+form .toolbar label,
+.toolbar label {
+  margin-bottom: 0;
+}
+fieldset {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--edge);
+  border-radius: .35rem;
+  padding: .7rem;
+}
+legend {
+  font-weight: 660;
+}
+.intake,
+.layout-panes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.intake {
+  margin-bottom: .9rem;
+}
+.inset {
+  border: 1px solid var(--edge);
+  border-radius: .35rem;
+  padding: .8rem;
+  margin-top: .85rem;
+}
+.properties {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(6rem, 9rem) 1fr;
+  gap: .22rem .8rem;
+}
+.properties dt {
+  color: var(--subtle);
+}
+.properties dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.scroll {
+  overflow: auto;
+  border: 1px solid var(--edge);
+  border-radius: .34rem;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: .47rem .53rem;
+  border-block-end: 1px solid #dfe6ed;
+  vertical-align: top;
+}
+thead th {
+  white-space: nowrap;
+  background: #eaf1f7;
+}
+tbody tr:last-child td,
+tbody tr:last-child th {
+  border-block-end: 0;
+}
+td button {
+  min-height: 1.8rem;
+  padding: .18rem .5rem;
+}
+td input[type="number"] {
+  width: 5rem;
+}
+table.board {
+  table-layout: fixed;
+  min-width: 18rem;
+}
+table.board th:first-child {
+  width: 3rem;
+}
+.board td {
+  border-inline-start: 1px solid #dfe6ed;
+  padding: .22rem;
+  background: #f4f7f9;
+}
+.board button {
+  font-size: .9rem;
+  overflow-wrap: anywhere;
+  width: 100%;
+  height: 100%;
+}
+.board [aria-pressed="true"] {
+  color: white;
+  background: var(--accent);
+}
+.board [aria-pressed="true"]:hover:not(:disabled) {
+  background: #21435d;
+}
+.board .blank {
+  color: #627485;
+  text-align: center;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: .6rem;
+  margin-bottom: .8rem;
+}
+.metrics article {
+  border: 1px solid var(--edge);
+  border-radius: .4rem;
+  padding: .65rem;
+}
+.metrics span,
+.metrics strong {
+  display: block;
+}
+.metrics span,
+.empty {
+  color: var(--subtle);
+}
+.comparison {
+  margin-top: 1.2rem;
+}
+#warnings {
+  margin-block: .75rem 1.25rem;
+}
+#warnings ul {
+  padding-left: 1.4rem;
+}
+.callout {
+  margin: .7rem 0;
+  border-left: .22rem solid var(--edge);
+  padding-left: .65rem;
+}
+.callout .buttons {
+  margin-block: .3rem;
+}
+.callout [type="text"] {
+  width: 100%;
+}
+.print-sheet p,
+.callout-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.print-sheet .scroll {
+  margin-block: .4rem .85rem;
+}
+.print-sheet ol {
+  padding-left: 1.7rem;
+}
+.print-sheet li {
+  margin-block: .34rem;
+}
+@media (max-width: 52rem) {
+  .intake,
+  .layout-panes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media print {
+  body {
+    background: white;
+    color: black;
+  }
+  body * {
+    visibility: hidden;
+  }
+  #handout-preview,
+  #handout-preview * {
+    visibility: visible;
+  }
+  #handout {
+    display: block !important;
+    border: 0;
+  }
+  #handout-preview {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+  article,
+  li,
+  tr {
+    break-inside: avoid;
+  }
+  .scroll {
+    overflow: visible;
+  }
+}
+
+
+@media (forced-colors: active) {
+  button.primary,
+  #navigation [aria-current="page"],
+  .board [aria-pressed="true"] {
+    border: 2px solid Highlight;
+    color: HighlightText;
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+  :focus-visible {
+    outline-color: Highlight;
+  }
+  .board .blank,
+  .callout {
+    border-color: GrayText;
+  }
+  .status.error {
+    color: LinkText;
+    text-decoration: underline;
+  }
+}

@@ -1,0 +1,78 @@
+* { box-sizing: border-box; }
+
+:root {
+  color-scheme: light;
+  font: 16px/1.5 system-ui, "Microsoft YaHei", sans-serif;
+  color: #182221;
+  background: #eff3ef;
+  --muted: #445b55;
+  --line: #cdd9d0;
+  --accent: #0c5448;
+  --paper: #fffefa;
+}
+body { margin: 0; }
+.shell { width: min(1240px, 100% - 2.5rem); margin: 0 auto; }
+.mast { background: #112e29; color: #fff; padding: 1.8rem 0 1.5rem; }
+.wordmark { color: #a7e0c3; font-family: ui-monospace, monospace; font-size: .8rem; letter-spacing: .18em; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); line-height: 1.15; margin: .35rem 0 .5rem; }
+h2 { font-size: 1.18rem; line-height: 1.2; }
+main { padding: 1.35rem 0 2rem; }
+.workbench { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1rem; }
+.card { min-width: 0; border: 1px solid var(--line); border-radius: .8rem; background: var(--paper); padding: 1rem; }
+.section-head { display: flex; gap: .75rem; justify-content: space-between; align-items: center; }
+.phase { border: 1px solid #96b5a7; padding: .13rem .62rem; border-radius: 1rem; background: #e7f5ed; color: #144e42; font-size: .85rem; }
+.card p { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; }
+button, input, select { font: inherit; }
+button { border: 1px solid #7a9589; border-radius: .45rem; background: #fff; color: #153c32; padding: .4rem .66rem; cursor: pointer; }
+button.primary { color: #fff; background: var(--accent); border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid #2769b1; outline-offset: 3px; }
+#surface { background: #e8efe9; border-radius: .65rem; border: 2px solid transparent; padding: .8rem; }
+#surface:focus { border-color: var(--accent); }
+.target-line { display: flex; justify-content: space-between; align-items: baseline; min-height: 1.5rem; gap: .5rem; }
+#target { font-weight: 650; }
+#remaining { white-space: nowrap; color: var(--muted); font: .8rem ui-monospace, monospace; }
+progress { width: 100%; height: .45rem; accent-color: var(--accent); }
+#board { display: grid; gap: .35rem; margin: .5rem 0; }
+.cell { border: 1px solid #bacbbf; background: #fdfdf8; border-radius: .4rem; min-height: 3.05rem; min-width: 0; padding: .3rem .35rem; display: grid; align-items: center; overflow-wrap: anywhere; text-align: center; font-size: .86rem; }
+.cell[data-active] { color: #1e300a; background: #d8ed9f; border: 2px solid #416222; font-weight: 700; }
+#cue, .last-choice { min-height: 1.4rem; }
+fieldset { border: 0; margin: .8rem 0 0; padding: 0; min-width: 0; }
+legend { font-weight: 650; margin-bottom: .3rem; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem .65rem; }
+.fields label { color: var(--muted); font-size: .82rem; }
+.wide { grid-column: 1 / -1; }
+input, select { display: block; width: 100%; min-width: 0; border: 1px solid #98afa2; color: #182221; border-radius: .3rem; background: white; padding: .25rem .35rem; }
+.scroll { overflow: auto; }
+table { border-collapse: collapse; width: 100%; text-align: left; margin-top: .35rem; font-size: .84rem; }
+th, td { padding: .33rem .4rem; vertical-align: top; border-bottom: 1px solid var(--line); }
+thead th { color: var(--muted); background: #f2f6f1; }
+.editor { min-width: 245px; table-layout: fixed; }
+.editor th:nth-child(2), .editor th:nth-child(3) { width: 3.6rem; }
+.editor td { padding: .2rem; }
+.trace-scroll { max-height: 19rem; }
+.trace-scroll td:nth-child(2), .trace-scroll td:nth-child(3) { white-space: nowrap; }
+.trace-scroll thead { position: sticky; top: 0; }
+#plan [aria-current] { background: #e5f2d5; }
+@media (max-width: 790px) {
+  .workbench { grid-template-columns: minmax(0, 1fr); }
+  .shell { width: calc(100% - 1.25rem); }
+  .card { padding: .8rem; }
+}
+@media (max-width: 450px) {
+  .cell { font-size: .76rem; padding: .13rem; }
+  #board { gap: .17rem; }
+}
+
+.mast a {
+  color: inherit;
+  font-weight: 650;
+  text-decoration-thickness: .11em;
+  text-underline-offset: .16em;
+}
+.mast a:focus-visible {
+  outline: .16rem solid currentColor;
+  outline-offset: .2rem;
+}

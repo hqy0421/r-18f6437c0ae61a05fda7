@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SwitchScan · 带练准备</title>
+  <link rel="stylesheet" href="/studio/studio.css">
+  <script type="module" src="/studio/browser/studio.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell">
+      <a href="/">SwitchScan</a>
+      <strong>带练准备</strong>
+      <a class="return" href="/">返回键盘练习</a>
+    </div>
+  </header>
+  <main class="shell">
+    <div id="status" class="status" role="status"></div>
+    <nav id="navigation" aria-label="工作台视图">
+      <button type="button" data-page="shelf">方案架</button>
+      <button type="button" data-page="plan" disabled>盘面与轮候</button>
+      <button type="button" data-page="handout" disabled>带练讲义</button>
+    </nav>
+    <section id="shelf" data-view>
+      <div class="heading">
+        <h1>板面方案架</h1>
+        <button type="button" id="refresh">刷新方案架</button>
+      </div>
+      <div class="intake">
+        <form id="capture">
+          <fieldset>
+            <legend>收录板面</legend>
+            <label>来源
+              <select name="source">
+                <option value="trainer">当前练习器保存的方案</option>
+                <option value="example">内置练习板</option>
+              </select>
+            </label>
+            <label>板面名称
+              <input type="text" name="name" required maxlength="40">
+            </label>
+            <button class="primary">收录</button>
+          </fieldset>
+        </form>
+        <form id="transfer">
+          <fieldset>
+            <legend>导入已有方案</legend>
+            <label>方案文件
+              <input name="file" type="file" accept=".json,application/json" required>
+            </label>
+            <button>预览导入</button>
+          </fieldset>
+        </form>
+      </div>
+      <div class="inset" id="transfer-preview" hidden></div>
+      <form id="filters" class="toolbar">
+        <label>找板面
+          <input type="search" name="query" placeholder="名称、组或项目" autocomplete="off">
+        </label>
+        <label>排序
+          <select name="sort">
+            <option value="recent">最近修改</option>
+            <option value="name">名称</option>
+          </select>
+        </label>
+        <button id="export-visible" type="button" hidden>导出列表里的方案</button>
+      </form>
+      <div id="catalog"></div>
+      <article id="record-detail" class="inset" aria-labelledby="record-title" hidden>
+        <h2 id="record-title"></h2>
+        <dl id="record-meta" class="properties"></dl>
+        <div class="buttons">
+          <button id="activate" class="primary" type="button">装入练习器</button>
+          <button id="capture-changes" type="button">用练习器的已保存方案更新</button>
+          <button id="export-one" type="button">导出此方案</button>
+          <button id="remove" type="button">移除</button>
+        </div>
+      </article>
+    </section>
+
+    <section id="plan" data-view hidden>
+      <div class="heading">
+        <h1>盘面与轮候</h1>
+        <p id="planning-record"></p>
+      </div>
+      <div class="layout-panes">
+        <div>
+          <h2>实际板面</h2>
+          <div id="blueprint"></div>
+        </div>
+        <div>
+          <h2>所选位置</h2>
+          <div id="cell-detail"></div>
+        </div>
+      </div>
+      <div id="warnings"></div>
+      <div class="heading">
+        <h2>扫描轮候估算</h2>
+        <button id="access-export" type="button">下载逐格估算 CSV</button>
+      </div>
+      <p>假设短按在目标变亮时开始，忽略停顿和误选。平均轮候按根层的起始格均匀分布计算。</p>
+      <form id="hold-form" class="toolbar">
+        <label>假定单次按压（毫秒）
+          <input name="hold" type="number" step="1" required>
+        </label>
+        <button>更新估算</button>
+      </form>
+      <div id="budget-summary" class="metrics"></div>
+      <form id="weights">
+        <div id="budget-rows"></div>
+        <div class="buttons">
+          <button type="button" id="estimate">试算频度</button>
+          <button class="primary">保存频度</button>
+        </div>
+      </form>
+      <div class="layout-panes comparison">
+        <div>
+          <h2>两种扫描路径</h2>
+          <div id="scenario"></div>
+        </div>
+        <div>
+          <h2>现有目标的预估到达时间</h2>
+          <div id="target-path"></div>
+        </div>
+      </div>
+      <details class="inset" id="rehearsal">
+        <summary>在原生练习器试按这条目标序列</summary>
+        <p>试按会在每个目标刚亮起时操作，并生成独立的模拟轨迹。它不会影响正在进行的训练。</p>
+        <div class="buttons">
+          <button type="button" id="rehearse">按估算参数试按</button>
+          <button type="button" id="save-rehearsal" disabled>下载模拟轨迹</button>
+        </div>
+        <div id="rehearsal-steps"></div>
+      </details>
+    </section>
+
+    <section id="handout" data-view hidden>
+      <div class="heading">
+        <h1>带练讲义</h1>
+        <p id="briefing-profile"></p>
+      </div>
+      <div class="layout-panes">
+        <form id="briefing-form">
+          <label>讲义标题
+            <input name="title" type="text" maxlength="54" required>
+          </label>
+          <label>开场说明
+            <textarea name="notes" rows="3" maxlength="480"></textarea>
+          </label>
+          <div id="callout-list"></div>
+          <div class="buttons">
+            <button id="add-callout" type="button">添加现场口令</button>
+            <button class="primary">保存讲义</button>
+          </div>
+        </form>
+        <div>
+          <form id="handout-options" class="toolbar">
+            <label class="check"><input name="byBranch" type="checkbox">练习目标按分支查看</label>
+            <label>口令范围 <select name="branch"></select></label>
+          </form>
+          <div class="buttons">
+            <button type="button" id="export-coach">下载 CSV</button>
+            <button type="button" id="export-text">下载纯文本</button>
+            <button type="button" id="print">打印讲义</button>
+          </div>
+          <article id="handout-preview" class="inset print-sheet"></article>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
+

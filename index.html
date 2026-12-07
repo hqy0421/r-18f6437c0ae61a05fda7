@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwitchScan · 单开关校验台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/src/ui.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="shell">
+      <p class="wordmark">SWITCHSCAN</p>
+      <h1>单开关校验台</h1>
+      <p>设置扫描路径，再用一个键练习选择、退层和恢复。</p>
+      <a href="/studio/">打开带练准备工作台</a>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="workbench">
+      <section class="card practice" aria-labelledby="practice-title">
+        <div class="section-head">
+          <h2 id="practice-title">键盘练习</h2>
+          <span id="phase" class="phase">准备</span>
+        </div>
+        <p id="switch-guide"></p>
+        <div class="actions">
+          <button type="button" id="start" class="primary" disabled>开始新一轮</button>
+          <button type="button" id="pause" disabled>暂停</button>
+          <button type="button" id="resume" disabled>继续本轮</button>
+          <button type="button" id="stop" disabled>结束</button>
+        </div>
+        <div id="surface" tabindex="0" role="region" aria-label="开关输入区" aria-describedby="switch-guide">
+          <div class="target-line">
+            <div id="target">正在读取示例…</div>
+            <span id="remaining"></span>
+          </div>
+          <progress id="meter" value="0" max="1" aria-label="当前停留剩余"></progress>
+          <div id="board"></div>
+          <p id="cue" role="status"></p>
+        </div>
+        <p id="last-choice" class="last-choice"></p>
+      </section>
+      <section class="card settings" aria-labelledby="settings-title">
+        <h2 id="settings-title">扫描方案</h2>
+        <form id="profile">
+          <fieldset>
+            <legend>按键与节拍</legend>
+            <div class="fields">
+              <label class="wide">方案名称 <input name="name" required maxlength="40"></label>
+              <label>扫描方式
+                <select name="mode"><option value="rows">行 → 列</option><option value="groups">组 → 项</option></select>
+              </label>
+              <label>开关键
+                <select name="key">
+                  <option value="Space">空格</option><option value="Enter">Enter</option>
+                  <option value="KeyJ">J</option><option value="KeyK">K</option>
+                </select>
+              </label>
+              <label>停留（ms） <input name="dwell" type="number" required min="200" max="5000"></label>
+              <label>最短按压（ms） <input name="minHold" type="number" required min="0" max="900"></label>
+              <label>长按阈值（ms） <input name="longHold" type="number" required min="1" max="4000"></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>板面项目</legend>
+            <div class="scroll">
+              <table class="editor">
+                <thead><tr><th scope="col">名称</th><th scope="col">行</th><th scope="col">列</th><th scope="col">组</th></tr></thead>
+                <tbody id="edit-items"></tbody>
+              </table>
+            </div>
+          </fieldset>
+          <div class="actions">
+            <button type="submit" class="primary" id="save" disabled>保存方案</button>
+            <button type="button" id="sample" disabled>填入示例</button>
+          </div>
+          <p id="save-status" role="status"></p>
+        </form>
+      </section>
+      <section class="card scan" aria-labelledby="scan-title">
+        <h2 id="scan-title">扫描表</h2>
+        <p id="plan-label"></p>
+        <table>
+          <thead><tr><th scope="col">轮转</th><th scope="col">分支</th><th scope="col">分支内顺序</th></tr></thead>
+          <tbody id="plan"></tbody>
+        </table>
+      </section>
+      <section class="card evidence" aria-labelledby="trace-title">
+        <div class="section-head">
+          <h2 id="trace-title">事件轨迹</h2>
+          <button id="download" type="button" disabled>下载 JSON</button>
+        </div>
+        <p id="trace-count"></p>
+        <div class="trace-scroll scroll">
+          <table>
+            <thead><tr><th scope="col">序号</th><th scope="col">经过时间</th><th scope="col">事件</th><th scope="col">依据</th></tr></thead>
+            <tbody id="trace"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
